@@ -36,14 +36,40 @@ const listaGastos = document.getElementById("lista-gastos");
 
 function actualizarLista() {
     listaGastos.innerHTML = ""; // vaciar la lista
-    
-    for(let i = 0; i<gastos.length; i++){
+
+    for (let i = 0; i < gastos.length; i++) {
         const li = document.createElement("li");
-        li.textContent = `Día ${i + 1}: $${gastos[i].toFixed(2)}`;
-        listaGastos.appendChild(li); // agrego el li al ul
+
+        li.textContent = `Día ${i + 1}: `;
+
+        const span = document.createElement("span");
+        span.textContent = `$${gastos[i]}`;
+
+        // Cuando se hace click en el span
+        span.addEventListener("click", () => {
+            const input = document.createElement("input");
+            input.type = "number";
+            input.value = gastos[i];
+            li.replaceChild(input, span); // reemplazar el span por input
+            input.focus();
+
+            // Guardar el valor al salir del input
+            input.addEventListener("blur", () => {
+                const nuevo = parseFloat(input.value);
+                if (!isNaN(nuevo)) {
+                    gastos[i] = nuevo; // actualizar el array
+                }
+                actualizarLista(); // re-renderizar la lista
+            });
+        });
+
+        li.appendChild(span);
+        listaGastos.appendChild(li);
     }
 }
 
+// Llamo a la función para mostrar la lista
+actualizarLista();
 
 // guardo y actualizo
 const gastosGuardados = JSON.parse(localStorage.getItem("gastos"));
